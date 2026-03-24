@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Video Generator Studio | AI Automation</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --card-bg: #161b22;
+            --accent-blue: #00d2ff;
+            --accent-purple: #9d50bb;
+            --text-gray: #8b949e;
+            --success: #238636;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg-dark);
+            color: white;
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #30363d;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: white;
+            padding: 15px;
+            font-size: 14px;
+            resize: none;
+            box-sizing: border-box;
+        }
+
+        .file-upload {
+            margin-top: 20px;
+            border: 2px dashed #30363d;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #00d2ff, #9d50bb);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 210, 255, 0.3);
+        }
+
+        .status-box {
+            text-align: center;
+        }
+
+        .progress-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 8px solid #30363d;
+            border-top: 8px solid var(--accent-blue);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .batch-info {
+            margin-top: 20px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .batch-info div {
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .download-section {
+            display: none;
+            margin-top: 20px;
+            background: rgba(35, 134, 54, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--success);
+        }
+
+        .btn-download {
+            display: block;
+            text-align: center;
+            background: var(--success);
+            color: white;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo"><i class="fas fa-bolt"></i> Auto Video Studio</div>
+        <div>Batch ID: <span id="batchId">---</span></div>
+    </nav>
+
+    <div class="container">
+        <div class="main-grid">
+            <div class="card">
+                <div class="input-group">
+                    <label><i class="fas fa-list"></i> Bulk Prompt Input (50+ Prompts)</label>
+                    <textarea id="promptArea" placeholder="Enter one prompt per line...&#10;1. A cinematic shot of a lion in the rain, 4k...&#10;2. Pixar style robot dancing on Mars..."></textarea>
+                </div>
+
+                <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-file-csv fa-2x"></i>
+                    <p>Upload TXT or CSV File</p>
+                    <input type="file" id="fileInput" hidden accept=".txt,.csv">
+                </div>
+
+                <button class="btn-primary" onclick="generateVideos()">
+                    <i class="fas fa-play"></i> Generate All Videos
+                </button>
+            </div>
+
+            <div class="card status-box">
+                <h3>Live Status</h3>
+                <div class="progress-circle" id="percent">0%</div>
+                
+                <div class="batch-info">
+                    <div><span>Status:</span> <span id="statusText" style="color:var(--text-gray)">Idle</span></div>
+                    <div><span>Total Prompts:</span> <span id="totalCount">0</span></div>
+                    <div><span>Processing:</span> <span id="procCount">0</span></div>
+                    <div><span>Completed:</span> <span id="compCount">0</span></div>
+                </div>
+
+                <div id="downloadArea" class="download-section">
+                    <p><i class="fas fa-folder-open"></i> Batch Folder Ready!</p>
+                    <a href="#" class="btn-download" id="downloadBtn"><i class="fas fa-download"></i> Download All (ZIP)</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateVideos() {
+            const prompts = document.getElementById('promptArea').value.split('\n').filter(p => p.trim() !== "");
+            if(prompts.length === 0) return alert("Please enter prompts!");
+
+            // Initialize UI
+            document.getElementById('statusText').innerText = "Processing...";
+            document.getElementById('statusText').style.color = "#00d2ff";
+            document.getElementById('totalCount').innerText = prompts.length;
+            document.getElementById('batchId').innerText = "BTCH_" + Date.now().toString().slice(-6);
+
+            let completed = 0;
+            const interval = setInterval(() => {
+                if(completed < prompts.length) {
+                    completed++;
+                    document.getElementById('compCount').innerText = completed;
+                    document.getElementById('procCount').innerText = "Running";
+                    let p = Math.round((completed / prompts.length) * 100);
+                    document.getElementById('percent').innerText = p + "%";
+                } else {
+                    clearInterval(interval);
+                    document.getElementById('statusText').innerText = "Finished!";
+                    document.getElementById('statusText').style.color = "#238636";
+                    document.getElementById('downloadArea').style.display = "block";
+                    alert("System: Generation started in background. You can safely close this tab. A cloud link will be sent to your email/dashboard.");
+                }
+            }, 500); // Simulated speed for demo
+        }
+    </script>
+</body>
+</html>
